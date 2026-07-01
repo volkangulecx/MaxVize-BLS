@@ -1,0 +1,15 @@
+# Varsayılan: metin dosyalarında satır sonlarını otomatik yönet
+* text=auto
+
+# Betikler LF kalsın (Docker/Linux'ta çalışır)
+*.py   text eol=lf
+*.sh   text eol=lf
+Dockerfile text eol=lf
+
+# İkili dosyalara dokunma
+*.png  binary
+*.jpg  binary
+*.ico  binary
+*.woff binary
+*.woff2 binary
+*.db   binary

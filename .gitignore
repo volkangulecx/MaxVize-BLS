@@ -1,0 +1,40 @@
+# ===== Gizli değerler — ASLA commit etme =====
+.env
+**/.env
+config.json
+**/config.json
+profiles.json
+**/profiles.json
+
+# ===== Kişisel veri / çalışma çıktıları =====
+**/data/
+**/logs/
+**/screenshots/
+**/cookies/
+*.db
+cookies.json
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# ===== Geçici / tanı dosyaları =====
+_diag.txt
+_diag.ps1
+_cmds.json
+*.tmp
+
+# ===== Editör / OS =====
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ===== Eski masaüstü sürümü (yedek, deploy edilmez) =====
+# legacy/ klasörü tutulur ama gizli/veri dosyaları yukarıdaki kurallarla hariç kalır
+legacy/**/__pycache__/
+legacy/logs/

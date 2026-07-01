@@ -1,0 +1,16 @@
+# Gizli değerler — ASLA commit etme
+.env
+config.json
+
+# Veri / çıktı
+data/
+logs/
+screenshots/
+cookies.json
+*.db
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/

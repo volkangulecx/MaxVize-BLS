@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLS Randevu Botu — Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <style>
+    body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .log-line { font-family: ui-monospace, "Cascadia Code", Menlo, monospace; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+  <!-- LOGIN -->
+  <div id="loginView" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-8">
+      <h1 class="text-2xl font-bold text-center mb-1">🇪🇸 BLS Bot</h1>
+      <p class="text-center text-slate-500 text-sm mb-6">Randevu Takip Paneli</p>
+      <input id="passwordInput" type="password" placeholder="Panel şifresi"
+             class="w-full border rounded-lg px-4 py-3 mb-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+             onkeydown="if(event.key==='Enter')doLogin()" />
+      <button onclick="doLogin()"
+              class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg py-3">
+        Giriş Yap
+      </button>
+      <p id="loginError" class="text-red-500 text-sm text-center mt-3 hidden"></p>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashView" class="hidden min-h-screen">
+    <header class="bg-white border-b sticky top-0 z-10">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="text-xl font-bold">🇪🇸 BLS Bot</span>
+          <span id="globalStatus" class="text-xs px-2 py-1 rounded-full bg-slate-200">Beklemede</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="startAll()" class="bg-green-600 hover:bg-green-700 text-white text-sm font-semibold rounded-lg px-3 py-2">▶ Hepsini Başlat</button>
+          <button onclick="stopAll()" class="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-lg px-3 py-2">■ Durdur</button>
+          <button onclick="logout()" class="text-slate-500 hover:text-slate-800 text-sm px-2">Çıkış</button>
+        </div>
+      </div>
+      <nav class="max-w-5xl mx-auto px-4 flex gap-1">
+        <button data-tab="profiles" onclick="showTab('profiles')" class="tab-btn px-4 py-2 text-sm font-medium border-b-2 border-blue-600 text-blue-600">Profiller</button>
+        <button data-tab="monitor" onclick="showTab('monitor')" class="tab-btn px-4 py-2 text-sm font-medium border-b-2 border-transparent text-slate-500">Canlı Monitör</button>
+        <button data-tab="settings" onclick="showTab('settings')" class="tab-btn px-4 py-2 text-sm font-medium border-b-2 border-transparent text-slate-500">Ayarlar</button>
+      </nav>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-6">
+
+      <!-- PROFILLER -->
+      <section id="tab-profiles">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-lg font-semibold">Profiller</h2>
+          <button onclick="openProfileModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg px-3 py-2">+ Yeni Profil</button>
+        </div>
+        <div id="profileList" class="grid gap-3 sm:grid-cols-2"></div>
+        <p class="text-xs text-slate-400 mt-4">
+          BLS kayıt: <a class="text-blue-600 underline" target="_blank"
+          href="https://turkey.blsspainglobal.com/Global/account/RegisterUser">RegisterUser</a>
+        </p>
+      </section>
+
+      <!-- MONITOR -->
+      <section id="tab-monitor" class="hidden">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="text-lg font-semibold">Canlı Log</h2>
+          <button onclick="clearLog()" class="text-sm text-slate-500 hover:text-slate-800">Temizle</button>
+        </div>
+        <div id="logBox" class="bg-slate-900 text-slate-100 rounded-xl p-4 h-[60vh] overflow-y-auto text-xs space-y-1"></div>
+      </section>
+
+      <!-- AYARLAR -->
+      <section id="tab-settings" class="hidden max-w-lg">
+        <h2 class="text-lg font-semibold mb-4">Ayarlar</h2>
+        <div class="bg-white rounded-xl p-5 space-y-4 shadow-sm">
+          <label class="block">
+            <span class="text-sm font-medium">Kontrol aralığı (saniye)</span>
+            <input id="set_interval" type="number" class="mt-1 w-full border rounded-lg px-3 py-2" />
+          </label>
+          <label class="block">
+            <span class="text-sm font-medium">Hedef şehir</span>
+            <input id="set_city" type="text" class="mt-1 w-full border rounded-lg px-3 py-2" />
+          </label>
+          <label class="block">
+            <span class="text-sm font-medium">Maks. yeniden deneme</span>
+            <input id="set_retries" type="number" class="mt-1 w-full border rounded-lg px-3 py-2" />
+          </label>
+          <label class="flex items-center gap-2">
+            <input id="set_autobook" type="checkbox" class="w-4 h-4" />
+            <span class="text-sm font-medium">Slot bulununca otomatik randevu al</span>
+          </label>
+          <div id="configStatus" class="text-xs space-y-1 border-t pt-3"></div>
+          <button onclick="saveSettings()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg px-4 py-2 w-full">Kaydet</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- PROFIL MODAL -->
+  <div id="profileModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-20">
+    <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6">
+      <h3 id="modalTitle" class="text-lg font-bold mb-4">Yeni Profil</h3>
+      <input type="hidden" id="p_id" />
+      <div class="grid grid-cols-2 gap-3 text-sm">
+        <label class="col-span-2">Ad Soyad (etiket)<input id="p_name" class="mt-1 w-full border rounded-lg px-3 py-2"/></label>
+        <label>Ad<input id="p_first_name" class="mt-1 w-full border rounded-lg px-3 py-2"/></label>
+        <label>Soyad<input id="p_last_name" class="mt-1 w-full border rounded-lg px-3 py-2"/></label>
+        <label class="col-span-2">E-posta (BLS giriş)<input id="p_email" class="mt-1 w-full border rounded-lg px-3 py-2"/></label>
+        <label>Telefon<input id="p_phone" class="mt-1 w-full border rounded-lg px-3 py-2"/></label>
+        <label>Doğum Tarihi<input id="p_birth_date" placeholder="GG/AA/YYYY" class="mt-1 w-full border rounded-lg px-3 py-2"/></label>
+        <label>Pasaport No<input id="p_passport_no" class="mt-1 w-full border rounded-lg px-3 py-2"/></label>
+        <label>Pasaport Tipi<input id="p_passport_type" class="mt-1 w-full border rounded-lg px-3 py-2"/></label>
+        <label>Pasaport Veriliş<input id="p_ppt_issue_date" placeholder="GG/AA/YYYY" class="mt-1 w-full border rounded-lg px-3 py-2"/></label>
+        <label>Pasaport Bitiş<input id="p_ppt_expiry_date" placeholder="GG/AA/YYYY" class="mt-1 w-full border rounded-lg px-3 py-2"/></label>
+        <label class="col-span-2">Pasaport Veriliş Yeri<input id="p_ppt_issue_place" class="mt-1 w-full border rounded-lg px-3 py-2"/></label>
+        <label>Vize Kategorisi<input id="p_visa_category" class="mt-1 w-full border rounded-lg px-3 py-2"/></label>
+        <label>Vize Tipi<input id="p_visa_type" class="mt-1 w-full border rounded-lg px-3 py-2"/></label>
+        <label class="col-span-2">Hedef Şehir<input id="p_target_city" class="mt-1 w-full border rounded-lg px-3 py-2"/></label>
+        <label class="col-span-2">Fotoğraf<input id="p_photo" type="file" accept="image/*" class="mt-1 w-full border rounded-lg px-3 py-2"/></label>
+      </div>
+      <div class="flex gap-2 mt-5">
+        <button onclick="saveProfile()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg px-4 py-2 flex-1">Kaydet</button>
+        <button onclick="closeProfileModal()" class="bg-slate-200 hover:bg-slate-300 rounded-lg px-4 py-2">İptal</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
